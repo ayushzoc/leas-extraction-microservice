@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package lease;
+option go_package = "lease-extractor/internal/pb";
+
+message ExtractionTask {
+    string task_id = 1;
+    repeated string file_paths = 2; // Local paths
+    string status = 3;
+}
+
+message LeaseData {
+    string tenant_name = 1;
+    string start_date = 2;
+    float monthly_rent = 3;
+    string address = 4;
+}
