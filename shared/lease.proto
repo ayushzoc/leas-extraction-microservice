@@ -1,17 +1,35 @@
 syntax = "proto3";
 
 package lease;
+
+// This path tells Go where to generate the files
 option go_package = "lease-extractor/internal/pb";
 
+// Task that Go sends to the RabbitMQ server
 message ExtractionTask {
     string task_id = 1;
     repeated string file_paths = 2; // Local paths
-    string status = 3;
+    string bucket_name = 3; // The GCS bucket to use
 }
 
-message LeaseData {
-    string tenant_name = 1;
-    string start_date = 2;
-    float monthly_rent = 3;
-    string address = 4;
+// Structured data we expect back from Vertex AI
+message LeaseExtraction {
+    string tenant_first_name = 1;
+    string tenant_last_name = 2;
+    string lease_start_date = 3;
+    string lease_end_date = 4;
+    double monthly_rent = 5;
+    string property_address = 6;
+}
+
+// For a batch of documents
+message ExtractionResponse {
+    string task_id = 1;
+    repeated LeaseExtraction extractions = 2;
+    string status = 3; // "COMPLETED", "FAILED"
+}
+
+// Service Block
+service LeaseProcessor {
+    rpc StreamExtraction(ExtractionTask) returns (ExtractionResponse);
 }
